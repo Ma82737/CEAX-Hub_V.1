@@ -1,0 +1,151 @@
+local player = game.Players.LocalPlayer
+local OrionLib = loadstring(game:HttpGet("https://raw.githubusercontent.com/shlexware/Orion/main/source"))()
+
+local Window = OrionLib:MakeWindow({
+    Name = "Ceax Hub V.1",
+    HidePremium = false,
+    SaveConfig = false,
+    ConfigFolder = "MobileCodexHub"
+})
+
+local Tab = Window:MakeTab({
+    Name = "Main",
+    Icon = "rbxassetid://4483345998",
+    PremiumOnly = false
+})
+
+local Section = Tab:AddSection({
+    Name = "Player Features"
+})
+
+-- ✅ Speed
+Tab:AddButton({
+    Name = "Set WalkSpeed to 100",
+    Callback = function()
+        local hum = player.Character and player.Character:FindFirstChildWhichIsA("Humanoid")
+        if hum then
+            hum.WalkSpeed = 100
+        end
+    end
+})
+
+-- ✅ JumpPower
+Tab:AddButton({
+    Name = "Set JumpPower to 120",
+    Callback = function()
+        local hum = player.Character and player.Character:FindFirstChildWhichIsA("Humanoid")
+        if hum then
+            hum.JumpPower = 120
+        end
+    end
+})
+
+-- ✅ Gravity
+Tab:AddButton({
+    Name = "Set Gravity to 10",
+    Callback = function()
+        workspace.Gravity = 10
+    end
+})
+
+-- ✅ Fly (Toggle)
+local flying = false
+Tab:AddButton({
+    Name = "Toggle Fly (Mobile)",
+    Callback = function()
+        local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+
+        flying = not flying
+
+        if flying then
+            local bv = Instance.new("BodyVelocity")
+            bv.Name = "MobileFly"
+            bv.Velocity = Vector3.new(0, 50, 0)
+            bv.MaxForce = Vector3.new(0, math.huge, 0)
+            bv.Parent = hrp
+            OrionLib:MakeNotification({Name = "Fly", Content = "Uçuş Aktif!", Time = 2})
+        else
+            local old = hrp:FindFirstChild("MobileFly")
+            if old then old:Destroy() end
+            OrionLib:MakeNotification({Name = "Fly", Content = "Uçuş Kapatıldı!", Time = 2})
+        end
+    end
+})
+
+-- ✅ Kill Aura (Yakındakilere hasar)
+Tab:AddButton({
+    Name = "Kill Aura (Yakın Hasar)",
+    Callback = function()
+        OrionLib:MakeNotification({Name = "Kill Aura", Content = "Aktif! Yakındakiler hasar alacak.", Time = 4})
+        local function damageNearby()
+            for _, plr in pairs(game.Players:GetPlayers()) do
+                if plr ~= player and plr.Character and plr.Character:FindFirstChild("Humanoid") and plr.Character:FindFirstChild("HumanoidRootPart") then
+                    local dist = (plr.Character.HumanoidRootPart.Position - player.Character.HumanoidRootPart.Position).Magnitude
+                    if dist < 6 then
+                        plr.Character.Humanoid:TakeDamage(10)
+                    end
+                end
+            end
+        end
+        game:GetService("RunService").Stepped:Connect(damageNearby)
+    end
+})
+
+-- ✅ Teleport (Karakterin önüne ışınlan)
+Tab:AddButton({
+    Name = "Teleport Forward (5 stud)",
+    Callback = function()
+        local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            hrp.CFrame = hrp.CFrame + hrp.CFrame.LookVector * 5
+        end
+    end
+})
+
+-- ✅ ESP (Basit isim ESP)
+Tab:AddButton({
+    Name = "Enable Name ESP",
+    Callback = function()
+        for _, plr in pairs(game.Players:GetPlayers()) do
+            if plr ~= player and plr.Character and not plr.Character:FindFirstChild("NameESP") then
+                local esp = Instance.new("BillboardGui", plr.Character)
+                esp.Name = "NameESP"
+                esp.Size = UDim2.new(0, 100, 0, 40)
+                esp.Adornee = plr.Character:WaitForChild("Head")
+                esp.AlwaysOnTop = true
+
+                local label = Instance.new("TextLabel", esp)
+                label.Size = UDim2.new(1, 0, 1, 0)
+                label.BackgroundTransparency = 1
+                label.Text = plr.Name
+                label.TextColor3 = Color3.fromRGB(255, 0, 0)
+                label.TextScaled = true
+            end
+        end
+    end
+})
+
+-- ✅ Arrevial Chat
+Tab:AddButton({
+    Name = "Load Arrevial Chat",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/Ma82737/Arrevial-Chat/main/Arrevial%20Chat.lua"))()
+    end
+})
+
+-- ✅ Ravex Hub
+Tab:AddButton({
+    Name = "Load Ravex Hub",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/Ma82737/Ravex-Hub/main/Ravex%20Hub.lua"))()
+    end
+})
+
+-- ✅ Bildirim
+OrionLib:MakeNotification({
+    Name = "Mobile Hub Ready!",
+    Content = "Tüm sistemler mobil uyumlu ve Codex destekli çalışıyor.",
+    Image = "rbxassetid://4483345998",
+    Time = 5
+})
